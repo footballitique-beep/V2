@@ -1,6 +1,26 @@
 import { AxisResults } from "../screens/Quiz";
 import { supabase } from "./supabase";
 
+export const recordAnswer = async (
+  sessionId: string,
+  questionId: number,
+  axisType: number,
+  value: number,
+  mode: 'normal' | 'rapid'
+): Promise<void> => {
+  const { error } = await supabase.from('quiz_answers').insert({
+    session_id: sessionId,
+    question_id: questionId,
+    axis_type: axisType,
+    value,
+    mode,
+  });
+
+  if (error) {
+    console.error('Error recording answer:', error);
+  }
+};
+
 const generateShortId = (): string => {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   let result = '';

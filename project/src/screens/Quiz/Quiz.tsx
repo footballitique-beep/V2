@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { questions, AXIS_NAMES } from "../../data/questions";
 import { Button } from "../../components/ui/button";
+import { recordAnswer } from "../../lib/shareUtils";
 
 interface QuizProps {
   mode: 'normal' | 'rapid';
@@ -59,10 +60,13 @@ export const Quiz = ({ mode, onComplete, onNavigateToHome }: QuizProps): JSX.Ele
   });
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [responses, setResponses] = useState<{ [key: number]: number }>({});
+  const [sessionId] = useState(() => crypto.randomUUID());
 
   const handleResponse = (value: number) => {
     const newResponses = { ...responses, [currentQuestion]: value };
     setResponses(newResponses);
+
+    recordAnswer(sessionId, question.id, question.axisType, value, mode);
 
     if (currentQuestion < shuffledQuestions.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
